@@ -20,6 +20,15 @@ DIGESTS = {
 }
 
 
+def validator_env():
+    env = dict(os.environ)
+    if sys.platform == "linux":
+        # Use invariant mode only inside the validator, including its private SDK build.
+        env["DOTNET_SYSTEM_GLOBALIZATION_INVARIANT"] = "1"
+        env["DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY"] = "0"
+    return env
+
+
 def fetch(url, dest, digest, algo="sha256"):
     with urllib.request.urlopen(url, timeout=120) as stream, dest.open("xb") as out:
         shutil.copyfileobj(stream, out)
@@ -63,7 +72,7 @@ def build(home, source, key, packages, version):
             '<RestoreSources>$(MSBuildProjectDirectory)/offline</RestoreSources>'
             '<NuGetAudit>false</NuGetAudit></PropertyGroup><ItemGroup>'
             + "".join(refs) + '</ItemGroup></Project>')
-        env = dict(os.environ, DOTNET_ROOT=str(dotnet.parent), DOTNET_CLI_HOME=temp, NUGET_PACKAGES=str(stage/"cache"),
+        env = dict(validator_env(), DOTNET_ROOT=str(dotnet.parent), DOTNET_CLI_HOME=temp, NUGET_PACKAGES=str(stage/"cache"),
                    DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_GENERATE_ASPNET_CERTIFICATE="false")
         result = subprocess.run([dotnet, "build", "--disable-build-servers", "-o", "out"], cwd=stage,
                                 env=env, capture_output=True, text=True, timeout=180)

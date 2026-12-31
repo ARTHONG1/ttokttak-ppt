@@ -59,7 +59,9 @@ def mcp_check(app):
 
 
 def check(app):
-    result = {"mcp_tools": mcp_check(app), "folders": list(map(str, folders(app)))}
+    settings = json.loads((app / "settings.json").read_text("utf8")) if (app / "settings.json").exists() else {}
+    cli = settings.get("cli_only", False)
+    result = {"cli_only": cli, "mcp_tools": 0 if cli else mcp_check(app), "folders": list(map(str, folders(app)))}
     (app / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=app / "work") as tmp:
         root = Path(tmp).resolve()

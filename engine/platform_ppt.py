@@ -18,7 +18,9 @@ else:
     apply_live_com_ops = close_live_presentation = get_live_selection = open_live_presentation = _windows_only
 
     def _office():
-        return shutil.which("libreoffice") or shutil.which("soffice")
+        from .portable_office import PROGRAM
+        private = Path(__file__).resolve().parents[1] / "libreoffice" / PROGRAM / "soffice"
+        return str(private) if private.is_file() else (shutil.which("libreoffice") or shutil.which("soffice"))
 
     def get_live_status():
         if sys.platform == "linux":
@@ -39,10 +41,13 @@ else:
             copy = Path(tmp) / (uuid.uuid4().hex + ".pptx")
             shutil.copyfile(pptx_path, copy)
             pdf = copy.with_suffix(".pdf")
+            env = None
             if sys.platform == "linux":
+                from .portable_office import office_env
                 office = _office()
                 if not office:
                     raise RuntimeError("LibreOffice Impress가 필요합니다. 구조 검사에는 audit --structure-only를 사용하세요.")
+                env = office_env(office, copy.parent)
                 mode = "LibreOffice Impress PDF"
                 profile = (copy.parent / "profile").as_uri()
                 command = [office, f"-env:UserInstallation={profile}", "--headless", "--norestore",
@@ -51,7 +56,7 @@ else:
                 mode = "PowerPoint Mac PDF"
                 script = Path(__file__).with_name("render.applescript")
                 command = ["/usr/bin/osascript", script, copy, pdf, copy.name]
-            result = subprocess.run(command, capture_output=True, text=True, timeout=180)
+            result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=180)
             if result.returncode or not pdf.is_file() or not pdf.stat().st_size:
                 raise RuntimeError(f"{mode} 저장 실패. " + (result.stderr or result.stdout)[-500:])
             with pdfium.PdfDocument(str(pdf)) as doc:

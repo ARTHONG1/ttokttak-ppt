@@ -27,14 +27,18 @@ def cli(*args, success=True):
 
 
 if __name__ == "__main__":
-    config = home / ".codex/config.toml"
-    old = config.read_bytes()
-    server = tomllib.loads(old.decode("utf-8-sig"))["mcp_servers"]["ttokttak-ppt"]
-    assert Path(server["command"]).resolve() == Path(sys.executable).resolve()
-    assert Path(server["args"][-1]).is_file()
-    assert (home / ".agents/skills/ttokttak-ppt/SKILL.md").is_file()
+    standalone = "--cli" in sys.argv
+    if not standalone:
+        config = home / ".codex/config.toml"
+        old = config.read_bytes()
+        server = tomllib.loads(old.decode("utf-8-sig"))["mcp_servers"]["ttokttak-ppt"]
+        assert Path(server["command"]).resolve() == Path(sys.executable).resolve()
+        assert Path(server["args"][-1]).is_file()
+        assert (home / ".agents/skills/ttokttak-ppt/SKILL.md").is_file()
     input_dir, output = folders(app)
     desktop = home / ("바탕화면" if "--xdg" in sys.argv else "Desktop")
+    if standalone:
+        desktop = home
     assert input_dir == desktop / "PPT 편집/INPUT"
     assert output == desktop / "PPT 편집/OUTPUT"
     assert not any(input_dir.iterdir()) and not any(output.iterdir())
@@ -42,7 +46,8 @@ if __name__ == "__main__":
     original = file_digest(src)
     duplicate = subprocess.run([sys.executable, "-I", "-X", "utf8", "setup/install.py", "--test-root", home],
                                capture_output=True, encoding="utf-8")
-    assert duplicate.returncode and "기존 항목" in duplicate.stderr and config.read_bytes() == old
+    assert duplicate.returncode and "기존 항목" in duplicate.stderr
+    assert standalone or config.read_bytes() == old
     pair = cli("prepare")
     ops = json.dumps([dict(op="replace_text", slide=2, find="사업 부문", replace="사업 종류", expected_count=1)])
     work = pair["working_path"]
@@ -69,7 +74,8 @@ if __name__ == "__main__":
 
         check = cli("check")
         assert check["render_mode"] == "LibreOffice Impress PDF", check
-        assert check["mcp_tools"] >= 8 and check["sdk"] == "OK"
+        assert check["sdk"] == "OK" and check["cli_only"] == standalone
+        assert (check["mcp_tools"] == 0 if standalone else check["mcp_tools"] >= 8)
         report = cli("audit", work, "--width", "1280")
         assert report["render_mode"] == "LibreOffice Impress PDF" and report["slide_count"] == 3
         assert report["validation"]["valid"] and not report["template_diff"]["non_text_changes"]
@@ -83,7 +89,7 @@ if __name__ == "__main__":
         final = Path(cli("export", work)["output_path"])
         assert final.parent == output and final.name == src.name
         assert file_digest(final) == file_digest(Path(work)) and file_digest(src) == original
-        print("PASS: Linux MCP, isolated LibreOffice, before/after PNGs and full export", flush=True)
+        print("PASS: Linux, isolated LibreOffice, before/after PNGs and full export", flush=True)
     if sys.platform == "darwin":
         import pypdfium2
         from engine.platform_ppt import get_live_status

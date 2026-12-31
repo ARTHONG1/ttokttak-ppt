@@ -3,6 +3,24 @@ on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  debian-workspace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run with uid 1000 and a 128 MiB temporary filesystem
+        run: |
+          docker build -q -t ppt-sandbox - < tests/debian13.Dockerfile
+          docker run --name cli-check --tmpfs /tmp:size=128m,noexec,mode=1777 -v "$PWD:/repo:ro" ppt-sandbox
+          docker cp cli-check:/workspace/.ttokttak-ppt/work/renders/테스트_양식/after "$RUNNER_TEMP/preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-debian13
+          path: ${{ runner.temp }}/preview/*.png
+          retention-days: 1
+          if-no-files-found: error
   check:
     strategy:
       fail-fast: false

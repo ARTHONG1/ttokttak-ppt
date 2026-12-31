@@ -87,10 +87,12 @@ def validate_schema(path: Path, baseline: Path | None = None) -> dict:
         files = [path] + ([baseline] if baseline else [])
         checker = ensure_validator()
         cmd = [checker]
+        env = None
         if sys.platform in ("darwin", "linux"):
-            from .unix_validator import SDK
+            from .unix_validator import SDK, validator_env
+            env = validator_env()
             cmd.insert(0, HOME / SDK / "dotnet")
-        result = subprocess.run([*cmd, *files], encoding="utf-8", capture_output=True, timeout=120)
+        result = subprocess.run([*cmd, *files], env=env, encoding="utf-8", capture_output=True, timeout=120)
         if result.returncode:
             raise RuntimeError(result.stderr.strip() or f"exit {result.returncode}")
         reports = [json.loads(line) for line in result.stdout.split("\n") if line.strip()]

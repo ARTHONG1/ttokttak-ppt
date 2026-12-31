@@ -16,12 +16,13 @@ case "$arch" in
   aarch64) digest=0d5e1d3b73331d78d11d2d8653f20fb6efb1ac2fac62845cd7fdd87dc2da2758 ;;
   *) echo "x86-64 또는 ARM64 Linux가 필요합니다." >&2; exit 1 ;;
 esac
-if ! command -v libreoffice >/dev/null && ! command -v soffice >/dev/null; then
+if [[ " $* " != *" --portable-office "* ]] && ! command -v libreoffice >/dev/null && ! command -v soffice >/dev/null; then
   echo "LibreOffice Impress가 없어 화면 검수가 제한됩니다. 설치 후 check로 다시 확인하세요." >&2
 fi
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
+export TMPDIR="$tmp"
 curl -fsSL --retry 3 -o "$tmp/python.tar.gz" "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-$arch-unknown-linux-gnu-install_only_stripped.tar.gz"
 (cd "$tmp" && printf '%s  python.tar.gz\n' "$digest" | sha256sum -c -)
 tar -xzf "$tmp/python.tar.gz" -C "$tmp"
