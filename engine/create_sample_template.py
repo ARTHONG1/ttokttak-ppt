@@ -11,6 +11,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 from engine.ooxml_engine import A_NS, NS
+from engine.original import normalize_new_chart_axes
 
 NAVY = RGBColor(0x0F, 0x1E, 0x36)
 SLATE_DARK = RGBColor(0x1E, 0x29, 0x3B)
@@ -183,6 +184,7 @@ def build_sample_template(out_path: str | Path) -> Path:
     )
     chart_frame.name = "분기수익_차트"
     chart = chart_frame.chart
+    normalize_new_chart_axes(chart)
     chart.has_title = True
     chart.chart_title.text_frame.text = "분기별 사업수익 추이 (단위: 억 원)"
     for p in chart.chart_title.text_frame.paragraphs:

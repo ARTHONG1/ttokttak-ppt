@@ -90,7 +90,6 @@ def main() -> int:
 
     p_lclose = sub.add_parser("live-close", help="Close presentation in live PowerPoint")
     p_lclose.add_argument("pptx", help="Path to .pptx")
-    p_lclose.add_argument("--discard", action="store_true")
 
     sub.add_parser("check")
     sub.add_parser("folders")
@@ -202,7 +201,7 @@ def main() -> int:
         return 0
 
     if cmd == "live-close":
-        res = close_live_presentation(args.pptx, save_changes=not args.discard)
+        res = close_live_presentation(args.pptx)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 

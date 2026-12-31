@@ -278,10 +278,10 @@ def close_live_presentation(pptx_path: str | Path, save_changes: bool = True) ->
         return {"closed": False, "reason": "Target presentation is not open"}
     from .paths import require_working
     require_working(pres.FullName)
+    if not save_changes and not pres.Saved:
+        raise ValueError("Save unsaved changes before closing the working copy")
     if save_changes:
         pres.Save()
-    else:
-        pres.Saved = MSO_TRUE
     pres.Close()
     quit_app = False
     if app.Presentations.Count == 0:

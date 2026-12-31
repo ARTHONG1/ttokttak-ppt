@@ -24,6 +24,12 @@ jobs:
       - if: runner.os == 'macOS'
         shell: bash
         run: |
+          echo "CPU: $(uname -m)"
+          if [[ "${{ matrix.os }}" == "macos-15" ]]; then
+            test "$(uname -m)" = arm64
+          else
+            test "$(uname -m)" = x86_64
+          fi
           target="$RUNNER_TEMP/PPT 설치"
           bash Install-Mac.sh --test-root "$target"
           "$target/.ttokttak-ppt/python/bin/python3" -I -X utf8 tests/installed.py "$target"

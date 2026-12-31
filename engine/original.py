@@ -91,12 +91,16 @@ def _chart(shapes, box, item, font):
                 series.format.line.color.rgb = _rgb(spec["color"])
             else:
                 _paint(series.format.fill, spec["color"])
+    normalize_new_chart_axes(chart)
+    return obj
+
+
+def normalize_new_chart_axes(chart):
     # Keep axis IDs and their references in Office's positive 31-bit range.
     ids = {}
     for tag in ("axId", "crossAx"):
         for node in chart._element.findall(".//c:" + tag, NS):
             node.set("val", ids.setdefault(node.get("val"), str(1000 + len(ids))))
-    return obj
 
 
 def _table(shapes, box, item, font):

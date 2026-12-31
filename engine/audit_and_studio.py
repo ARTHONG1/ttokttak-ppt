@@ -344,7 +344,7 @@ def audit_and_sync_studio(
         audit["baseline_warning_count"] = len(prior)
         audit["new_issues"] = [item for item in audit["issues"] if item not in prior]
         template_diff = compare_template(base_deck, work_deck)
-    live_state = get_live_status()
+    live_state = {} if structure_only else get_live_status()
 
     ts = int(time.time() * 1000)
 
@@ -372,7 +372,7 @@ def audit_and_sync_studio(
                 "shape_count": sl_meta["shape_count"],
                 "text_bounds": [m for m in bounds if m["slide"] == s_num],
                 "notes": sl_meta["notes"],
-                "after_url": rel_web_url(after_png),
+                "after_url": None if structure_only else rel_web_url(after_png),
                 "before_url": rel_web_url(before_png),
                 "diff_url": rel_web_url(diff_png) if changed_pct is not None else None,
                 "changed_pct": changed_pct,
@@ -387,7 +387,7 @@ def audit_and_sync_studio(
         "overviews": overviews,
         "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "timestamp_ms": ts,
-        "summary_note": summary_note or mode,
+        "summary_note": mode if structure_only else (summary_note or mode),
         "deck": {
             "file_name": work_deck.name,
             "working_path": str(work_deck),

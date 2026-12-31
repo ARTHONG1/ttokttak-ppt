@@ -121,7 +121,13 @@ def main():
         subprocess.run([stage / EXE, "-I", "-X", "utf8", stage / "engine/cli.py", "check"], check=True, cwd=stage)
         if codex and (config.read_bytes() if config.exists() else None) != old:
             raise RuntimeError("설정이 변경되어 중지했습니다.")
-        shutil.copytree(stage, app, symlinks=True)
+        if WINDOWS:
+            shutil.copytree(stage, app, symlinks=True)
+        else:
+            # Both folders are under the same home. Avoid a second SDK copy.
+            app.mkdir()
+            for item in stage.iterdir():
+                item.rename(app / item.name)
     folder.mkdir(parents=True)
     for part in ("INPUT", "OUTPUT"):
         (folder / part).mkdir()

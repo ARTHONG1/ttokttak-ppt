@@ -36,6 +36,7 @@ if __name__ == "__main__":
     input_dir, output = folders(app)
     assert input_dir == home / "Desktop/PPT 편집/INPUT"
     assert output == home / "Desktop/PPT 편집/OUTPUT"
+    assert not any(input_dir.iterdir()) and not any(output.iterdir())
     src = build_sample_template(input_dir / "테스트 양식.pptx")
     original = file_digest(src)
     duplicate = subprocess.run([sys.executable, "-I", "-X", "utf8", "setup/install.py", "--test-root", home],
@@ -48,6 +49,7 @@ if __name__ == "__main__":
     cli("apply-ops", work, "--ops", ops)
     report = cli("audit", work, "--structure-only")
     assert report["validation"]["valid"] and report["render_mode"] == "structure-only"
+    assert report["validation"]["openxml_sdk"]["total"] == 0
     cli("export", work, success=False)
     first = Path(cli("export", work, "--draft")["output_path"])
     second = Path(cli("export", work, "--draft")["output_path"])
