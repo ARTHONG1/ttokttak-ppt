@@ -29,6 +29,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/d9/99/c4b0c17cacdc9c3b8f280026286a9826d6a208c0f047591a3c3ce99b91fd/cffi-2.1.1-cp314-cp314-macosx_10_15_x86_64.whl",
       "d28630f5854ab07ab1fd4aba756de52326c82e6be15d414b12793f1975048b54"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/67/b8/b42132ca113dc567d37684437b46ca1dafc885902b02a110a02d5b511857/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96"
     ]
   },
   "click": {
@@ -55,6 +63,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/1b/bc/ee4137cbbe105652c0ee4252792b78fc8e7afa4b8e61d9d5dc05a7f45731/cryptography-48.0.1-cp311-abi3-macosx_10_9_universal2.whl",
       "3e4a1a3232eef2e6c732827d5722db29a0cc8b27af2a4d865b094cf954be9ca1"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/71/37/6202e488cc1eb625ea110c292c6bda92823176e023f427d8d5660ce8d632/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+      "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+      "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079"
     ]
   },
   "defusedxml": {
@@ -117,6 +133,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/84/ef/398fcf9018f881ec9aeaafae1ddd6586dfb13314a35d35e899de373dcae0/lxml-6.1.3-cp314-cp314-macosx_10_15_x86_64.whl",
       "4f4db7c7e954d289d71878938348b3d91b904a3e8210a11939359fb758a58e7d"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/ac/cf/d1143d9b7717e07a82f158a1fc9ce6e581fdad1226734950af869e3ffde4/lxml-6.1.3-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+      "2221e88679d1351e9a40aaee54bc65679b9795bbd0160bc3d5e36b163344eb75"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/e9/44/27e3cee3dcdb3b7bc09727b642bdbfcd098490ea77df04611db9060d7722/lxml-6.1.3-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+      "a7eb78ba28b187e1e9203a55c60fcf70df2d22cb205fe6d51b9383d6097419f0"
     ]
   },
   "mcp": {
@@ -143,6 +167,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/12/7f/f2369b42edb1a32a7f048c2126e6ab5b8bc527308ce9eb6e680ad9c3d2e7/numpy-2.5.5-cp314-cp314-macosx_14_0_x86_64.whl",
       "1c24be6a82f5f257afc4dbefde4c3b56dee02146dfed2be2811940e79576b237"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/26/5b/5cd4b88a64bb57ca6d3bd6a9e057db445544a2179a2ebf985660e0454648/numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "cc6eb7502facce90349b4097a26821af224aaa0ab36e78304711cdb544352882"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/a4/1f/fcdce1061fba2bfb2e9bfda01fbd8132d5f7522a4f7c8e2b2f629d54ee38/numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe"
     ]
   },
   "openpyxl": {
@@ -169,6 +201,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/84/a1/be060135d85187b25fa8b2573786c0e45c62ae27527fff5257675eb97f4a/pillow-13.0.0-cp314-cp314-macosx_10_15_x86_64.whl",
       "49c12af515073e9bf511e4ef736743bf70d531a643668722279314b937742ba4"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/83/16/b603274617b3e6728da3a0133d4fba1ea8d7fbe0c4ea5fef9cbffa398b8b/pillow-13.0.0-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "5933fcea5a5ba64c686f55c886a115cbfd92f2900460784a1e79909fdbafd7b6"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/1d/f2/1371707ce438ba9a43f9d24089828494ec6f9396e28cd7903aa704dd6306/pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d"
     ]
   },
   "pip": {
@@ -201,6 +241,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/ee/ed/c9a4982ac3bbc78f27498d9efb85b3dabd739a1724db53c35cc4c018e1de/pydantic_core-2.50.4-cp314-cp314-macosx_10_12_x86_64.whl",
       "5c074454dc6d4f6f4ba6561a56bf33a14db7651d882a5a5321ba3ae8868e082d"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/91/ff/1117a3cccabb67305bd98d992a84eaf275939a9a043b4f14126ed7252e4f/pydantic_core-2.50.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "70dbc9f83c41f37a4faa62dae5203853847223a891da446f48ef2efcfd5df806"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/56/9c/621ad8f88590a92a086b1168dce09369d9c5e079e2e635e6646d248af55b/pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730"
     ]
   },
   "pyjwt": {
@@ -217,6 +265,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/b6/cf/d67dbbad674abf2e448116894ae8fe329294d7fb84450012c4021dd24e64/pypdfium2-5.16.1-py3-none-macosx_13_0_x86_64.whl",
       "b2fd874c439ec9118c63520b7c6ac46fad4e161d0193698e55e077e9d4f3ddc5"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/fa/93/101c80a8f2b543078d65321a0ccc3f4ce97f7d1f9d19cdf3f1de02085221/pypdfium2-5.16.1-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+      "79cdfe0c2eb9c51748742f644530493199f7e3714a4eff906e895ac2b7c447cc"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/b9/53/cd274fdf1992f05bfd748f9b59748857367bb7782f4105ad18d867464b0d/pypdfium2-5.16.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "d0267f03985910f8e43e7b59047a8e89a26c64d842c7f30e3328f560edcb2f98"
     ]
   },
   "python_multipart": {
@@ -255,6 +311,14 @@
     "x86_64": [
       "https://files.pythonhosted.org/packages/8a/f2/67b94be1532767803415c1c5a1fd88ea487643d74a673cec1ba140af77bb/rpds_py-2026.9.1-cp314-cp314-macosx_10_12_x86_64.whl",
       "c9d1aca01f49170fdcf5c92761b1fafe97f554b721ca4570c5949fff778f0d4b"
+    ],
+    "linux-aarch64": [
+      "https://files.pythonhosted.org/packages/72/e2/5873bc4643c250db9e05d48dc0c93763d4aa68bc3b81164cb1af3b45b284/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+      "07deecbfce94c78473018bc7d10b337cc651d12df87a1eb2cb3e4024bc9c33d0"
+    ],
+    "linux-x86_64": [
+      "https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
     ]
   },
   "sse_starlette": {

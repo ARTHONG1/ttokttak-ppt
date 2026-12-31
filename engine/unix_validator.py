@@ -1,9 +1,10 @@
-"""Private .NET SDK and pinned NuGet references for the macOS validator."""
+"""Private .NET SDK and pinned NuGet references for the macOS and Linux validator."""
 import hashlib
 import os
 import platform
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import urllib.request
@@ -12,8 +13,10 @@ from pathlib import Path
 
 SDK = "10.0.405"
 DIGESTS = {
-    "arm64": "4930fde3d05c805ea811953d18fdad639dc5b06d865a24a5cbfa19552ec136b5cd30795d73c9cac5df4ec7e3f8c9236df154d2edb3ee3adbee0156f674cf4543",
-    "x64": "7bfabbb3225bf94932bbc22e2bd736b4198c4411845de25e0f20c890acc018d3748932e243110a378d328e4fef46869e484d74078b180fbf596f5ded22db77e5",
+    "linux-arm64": "edd11c67120c01ca567547f5eaf018fbff6dad7f3bf09b2528b81f4e52c99aec931be3a486552578b988937ef3fabf7a097e9d9fdc91473c79503ae3cee8d7bb",
+    "linux-x64": "04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5",
+    "osx-arm64": "4930fde3d05c805ea811953d18fdad639dc5b06d865a24a5cbfa19552ec136b5cd30795d73c9cac5df4ec7e3f8c9236df154d2edb3ee3adbee0156f674cf4543",
+    "osx-x64": "7bfabbb3225bf94932bbc22e2bd736b4198c4411845de25e0f20c890acc018d3748932e243110a378d328e4fef46869e484d74078b180fbf596f5ded22db77e5",
 }
 
 
@@ -34,9 +37,11 @@ def build(home, source, key, packages, version):
     with tempfile.TemporaryDirectory(dir=home) as temp:
         stage = Path(temp)
         if not dotnet.exists():
-            arch = "arm64" if platform.machine() == "arm64" else "x64"
-            url = f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{SDK}/dotnet-sdk-{SDK}-osx-{arch}.tar.gz"
-            fetch(url, stage / "sdk.tgz", DIGESTS[arch], "sha512")
+            os_id = "linux" if sys.platform == "linux" else "osx"
+            arch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x64"}[platform.machine()]
+            rid = f"{os_id}-{arch}"
+            url = f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{SDK}/dotnet-sdk-{SDK}-{rid}.tar.gz"
+            fetch(url, stage / "sdk.tgz", DIGESTS[rid], "sha512")
             with tarfile.open(stage / "sdk.tgz") as archive:
                 archive.extractall(stage / "sdk", filter="data")
             (stage / "sdk").rename(dotnet.parent)

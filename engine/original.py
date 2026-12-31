@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,6 +16,9 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Pt
 
 from .ooxml_engine import A_NS, NS, _apply_rpr_overrides, create_working_copy, validate_pptx
+
+
+DEFAULT_FONT = "Noto Sans CJK KR" if sys.platform == "linux" else "맑은 고딕"
 
 
 def _rgb(value):
@@ -189,7 +193,7 @@ def prepare_original(design: dict, working_dir: Path, name: str | None = None) -
             _paint(slide.background.fill, page.get("background", "FFFFFF"))
             for index, item in enumerate(page["items"], 1):
                 try:
-                    _element(slide.shapes, item, design.get("font", "맑은 고딕"))
+                    _element(slide.shapes, item, design.get("font", DEFAULT_FONT))
                 except (KeyError, ValueError, TypeError, OSError) as exc:
                     raise ValueError(f"Slide {number}, item {index}: {exc}") from exc
             if page.get("notes"):

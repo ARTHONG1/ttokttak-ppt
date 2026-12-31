@@ -326,7 +326,7 @@ def audit_and_sync_studio(
 
     if not structure_only and (after_render["slide_count"] != deck_info["slide_count"] or
             not all(Path(s["png_path"]).is_file() for s in after_render["slides"])):
-        raise ValueError("Incomplete PowerPoint render")
+        raise ValueError("Incomplete slide render")
     if file_digest(work_deck) != working_digest or (base_deck and file_digest(base_deck) != baseline_digest):
         raise ValueError("Presentation changed during rendering. Run audit again.")
     audit = audit_deck_structure(deck_info, pkg_val, bounds)

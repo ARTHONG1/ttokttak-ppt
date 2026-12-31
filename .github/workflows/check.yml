@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15, macos-15-intel]
+        os: [windows-latest, macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -33,3 +33,30 @@ jobs:
           target="$RUNNER_TEMP/PPT 설치"
           bash Install-Mac.sh --test-root "$target"
           "$target/.ttokttak-ppt/python/bin/python3" -I -X utf8 tests/installed.py "$target"
+      - if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if [[ "${{ matrix.os }}" == ubuntu-24.04-arm ]]; then
+            test "$(uname -m)" = aarch64
+          else
+            test "$(uname -m)" = x86_64
+          fi
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libreoffice-impress libreoffice-calc fonts-noto-cjk fontconfig xdg-user-dirs
+          libreoffice --version
+          export HOME="$RUNNER_TEMP/PPT 설치"
+          export XDG_CONFIG_HOME="$HOME/.config" CODEX_HOME="$HOME/.codex"
+          mkdir -p "$XDG_CONFIG_HOME" "$HOME/바탕화면"
+          echo 'XDG_DESKTOP_DIR="$HOME/바탕화면"' > "$XDG_CONFIG_HOME/user-dirs.dirs"
+          bash Install-Linux.sh
+          bash "$HOME/.ttokttak-ppt/tools/ppt-studio.sh" folders
+          "$HOME/.ttokttak-ppt/python/bin/python3" -I -X utf8 tests/installed.py "$HOME" --xdg
+          mkdir "$RUNNER_TEMP/preview"
+          cp "$HOME"/.ttokttak-ppt/work/renders/테스트_양식/after/slide_*.png "$RUNNER_TEMP/preview/"
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.os }}
+          path: ${{ runner.temp }}/preview/*.png
+          retention-days: 1
+          if-no-files-found: error

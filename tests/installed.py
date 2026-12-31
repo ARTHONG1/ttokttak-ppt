@@ -34,8 +34,9 @@ if __name__ == "__main__":
     assert Path(server["args"][-1]).is_file()
     assert (home / ".agents/skills/ttokttak-ppt/SKILL.md").is_file()
     input_dir, output = folders(app)
-    assert input_dir == home / "Desktop/PPT 편집/INPUT"
-    assert output == home / "Desktop/PPT 편집/OUTPUT"
+    desktop = home / ("바탕화면" if "--xdg" in sys.argv else "Desktop")
+    assert input_dir == desktop / "PPT 편집/INPUT"
+    assert output == desktop / "PPT 편집/OUTPUT"
     assert not any(input_dir.iterdir()) and not any(output.iterdir())
     src = build_sample_template(input_dir / "테스트 양식.pptx")
     original = file_digest(src)
@@ -55,6 +56,34 @@ if __name__ == "__main__":
     second = Path(cli("export", work, "--draft")["output_path"])
     assert first.parent == output and first != second and first.is_file() and second.is_file()
     assert "화면미검수" in first.name and original == file_digest(src)
+    if sys.platform == "linux":
+        from engine.platform_ppt import get_live_status
+        from PIL import Image, ImageChops
+        from unittest.mock import patch
+        from engine.platform_ppt import render_deck_via_powerpoint
+
+        assert get_live_status()["libreoffice"]
+        with patch("engine.platform_ppt._office", return_value=None):
+            with unittest.TestCase().assertRaisesRegex(RuntimeError, "LibreOffice Impress"):
+                render_deck_via_powerpoint(work, app / "work/absent")
+
+        check = cli("check")
+        assert check["render_mode"] == "LibreOffice Impress PDF", check
+        assert check["mcp_tools"] >= 8 and check["sdk"] == "OK"
+        report = cli("audit", work, "--width", "1280")
+        assert report["render_mode"] == "LibreOffice Impress PDF" and report["slide_count"] == 3
+        assert report["validation"]["valid"] and not report["template_diff"]["non_text_changes"]
+        after = Path(report["after_dir"])
+        for n in (1, 2, 3):
+            name = f"slide_{n:02d}.png"
+            with Image.open(after / name) as img, Image.open(after.parent / "before" / name) as base:
+                assert 1279 <= img.width <= 1281 and len(img.convert("L").getcolors()) > 20
+                changed = ImageChops.difference(img.convert("RGB"), base.convert("RGB")).getbbox()
+                assert bool(changed) == (n == 2), (n, changed)
+        final = Path(cli("export", work)["output_path"])
+        assert final.parent == output and final.name == src.name
+        assert file_digest(final) == file_digest(Path(work)) and file_digest(src) == original
+        print("PASS: Linux MCP, isolated LibreOffice, before/after PNGs and full export", flush=True)
     if sys.platform == "darwin":
         import pypdfium2
         from engine.platform_ppt import get_live_status

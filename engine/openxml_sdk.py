@@ -25,8 +25,8 @@ HOME = SOURCE.resolve().parents[1] / ".venv" / "openxml" / VERSION
 
 def ensure_validator() -> Path:
     key = hashlib.sha256(SOURCE.read_bytes()).hexdigest()[:16]
-    if sys.platform == 'darwin':
-        from .mac_validator import build
+    if sys.platform in ("darwin", "linux"):
+        from .unix_validator import build
         return build(HOME, SOURCE, key, PACKAGES, VERSION)
     exe = HOME / key / "OpenXmlCheck.exe"
     if exe.is_file() and all(exe.with_name(name + ".dll").is_file() for name in PACKAGES):
@@ -87,8 +87,8 @@ def validate_schema(path: Path, baseline: Path | None = None) -> dict:
         files = [path] + ([baseline] if baseline else [])
         checker = ensure_validator()
         cmd = [checker]
-        if sys.platform == "darwin":
-            from .mac_validator import SDK
+        if sys.platform in ("darwin", "linux"):
+            from .unix_validator import SDK
             cmd.insert(0, HOME / SDK / "dotnet")
         result = subprocess.run([*cmd, *files], encoding="utf-8", capture_output=True, timeout=120)
         if result.returncode:

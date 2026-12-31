@@ -63,7 +63,8 @@ def check(app):
     (app / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=app / "work") as tmp:
         root = Path(tmp).resolve()
-        design = {"title": "검사", "font": "맑은 고딕" if sys.platform == "win32" else "Apple SD Gothic Neo",
+        font = {"win32": "맑은 고딕", "darwin": "Apple SD Gothic Neo", "linux": "Noto Sans CJK KR"}[sys.platform]
+        design = {"title": "검사", "font": font,
                   "slides": [{"items": [
                       dict(type="text", box=[45, 25, 850, 66], text="이번 주 참여 현황", size=32),
                       dict(type="chart", kind="column", box=[40, 120, 500, 320], categories=["월", "화"],
@@ -84,7 +85,9 @@ def check(app):
             audit = audit_and_sync_studio(work, root, base, structure_only=True)
         if not audit["validation"]["valid"]:
             raise RuntimeError(str(audit["validation"]["errors"][:4]))
-        result.update(powerpoint=audit["render_mode"], sdk="OK", text=audit["audit"]["native_text"])
+        result.update(render_mode=audit["render_mode"], sdk="OK", text=audit["audit"]["native_text"])
+        if sys.platform != "linux":
+            result["powerpoint"] = audit["render_mode"]
         export_audited(work, root, draft=audit["render_mode"] == "structure-only")
         result["create_edit_export"] = "OK"
     return result

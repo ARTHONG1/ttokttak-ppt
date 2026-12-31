@@ -1,4 +1,5 @@
 import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,7 +38,8 @@ class OriginalDeckTests(unittest.TestCase):
         slide = inspect_deck(path)["slides"][0]
         self.assertEqual(slide["shapes"][0]["group_child_count"], 2)
         self.assertEqual(slide["shapes"][1]["text"], "도전!")
-        self.assertEqual(slide["shapes"][1]["paragraphs"][0]["style"]["font_ea"], "맑은 고딕")
+        self.assertEqual(slide["shapes"][1]["paragraphs"][0]["style"]["font_ea"],
+                         "Noto Sans CJK KR" if sys.platform == "linux" else "맑은 고딕")
         self.assertIn("활동 시간", slide["notes"])
 
     def test_chart_and_table(self):

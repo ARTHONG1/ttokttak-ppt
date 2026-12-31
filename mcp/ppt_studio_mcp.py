@@ -90,7 +90,7 @@ def deck_validate_schema(pptx_path: str, baseline_pptx_path: str | None = None) 
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool(description="Render via PowerPoint, measure text boxes and table cells on Windows, check Open XML schema, diff against baseline and refresh Studio.")
+@mcp.tool(description="Render via PowerPoint or Linux LibreOffice, measure text boxes and table cells on Windows, check Open XML schema, diff against baseline and refresh Studio.")
 def deck_render_and_audit(
     working_pptx_path: str,
     baseline_pptx_path: str | None = None,

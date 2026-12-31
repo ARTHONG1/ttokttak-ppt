@@ -46,7 +46,9 @@ def runtime(stage):
     if WINDOWS:
         (dest / "python314._pth").write_text("python314.zip\n.\nLib\\site-packages\n..\nimport site\n", encoding="ascii")
     arch = "win" if WINDOWS else platform.machine()
-    if arch not in ("win", "arm64", "x86_64"):
+    if sys.platform == "linux":
+        arch = "linux-" + arch
+    if arch not in ("win", "arm64", "x86_64", "linux-x86_64", "linux-aarch64"):
         raise ValueError("Unsupported architecture")
     lock = json.loads((SOURCE / "setup/packages.json").read_text(encoding="utf8"))
     entries = [v.get("all") or v[arch] for k, v in lock.items()
@@ -56,7 +58,7 @@ def runtime(stage):
         wheels = list(pool.map(lambda info: fetch(info, Path(tmp)), entries))
         installer = next(f for f in wheels if f.name.startswith("pip-"))
         if not WINDOWS:
-            # The standalone Mac distribution already ships pip.
+            # The standalone Unix distribution already ships pip.
             wheels.remove(installer)
         code = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('pip',run_name='__main__')"
         subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code, installer, "--isolated",
@@ -80,6 +82,19 @@ def codex_config(path, command):
     return old, block.encode("utf8")
 
 
+def desktop_dir(home):
+    if sys.platform == "linux":
+        resolver = shutil.which("xdg-user-dir")
+        if resolver:
+            result = subprocess.run([resolver, "DESKTOP"], capture_output=True, encoding="utf8", timeout=10)
+            candidate = Path(result.stdout.rstrip("\n"))
+            if result.returncode == 0 and candidate.is_absolute() and candidate.resolve() != home.resolve():
+                return candidate
+        if (home / "바탕화면").is_dir() and not (home / "Desktop").exists():
+            return home / "바탕화면"
+    return home / "Desktop"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--desktop", type=Path)
@@ -88,7 +103,7 @@ def main():
     opt = parser.parse_args()
     test = opt.test_root
     home = test.resolve() if test else Path.home()
-    desktop = home / "Desktop" if test or not opt.desktop else opt.desktop
+    desktop = home / "Desktop" if test else (opt.desktop or desktop_dir(home))
     if not desktop.is_absolute():
         raise ValueError("Desktop path must be absolute")
     folder = desktop / "PPT 편집"
@@ -120,7 +135,8 @@ def main():
             shutil.copytree(SOURCE / part, stage / part, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         runtime(stage)
         (stage / "settings.json").write_text(json.dumps({"desktop_folder": str(folder)}, ensure_ascii=False), encoding="utf8")
-        print("문서 생성·수정, Open XML SDK, MCP, PowerPoint 점검 중", flush=True)
+        renderer = "LibreOffice" if sys.platform == "linux" else "PowerPoint"
+        print(f"문서 생성·수정, Open XML SDK, MCP, {renderer} 점검 중", flush=True)
         subprocess.run([stage / EXE, "-I", "-X", "utf8", stage / "engine/cli.py", "check"], check=True, cwd=stage)
         if codex and (config.read_bytes() if config.exists() else None) != old:
             raise RuntimeError("설정이 변경되어 중지했습니다.")
