@@ -1,0 +1,150 @@
+"""Install into a fresh user directory, without a global Python or admin access."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import urllib.request
+
+SOURCE = Path(__file__).resolve().parents[1]
+NAME = "ttokttak-ppt"
+WINDOWS = sys.platform == "win32"
+EXE = Path("python/python.exe" if WINDOWS else "python/bin/python3")
+
+
+def fetch(info, directory):
+    url, digest = info
+    file = directory / url.rsplit("/", 1)[-1]
+    if not url.startswith("https://files.pythonhosted.org/") or not file.name.endswith(".whl"):
+        raise ValueError("Invalid wheel address")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=90) as stream, file.open("wb") as out:
+                shutil.copyfileobj(stream, out)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+    with file.open("rb") as data:
+        if hashlib.file_digest(data, "sha256").hexdigest() != digest:
+            raise ValueError("Checksum failed: " + file.name)
+    return file
+
+
+def runtime(stage):
+    original = Path(sys.executable).parent if WINDOWS else Path(sys.executable).parent.parent
+    dest = stage / "python"
+    shutil.copytree(original, dest, symlinks=True)
+    target = dest / ("Lib/site-packages" if WINDOWS else "lib/python3.14/site-packages")
+    if WINDOWS:
+        (dest / "python314._pth").write_text("python314.zip\n.\nLib\\site-packages\n..\nimport site\n", encoding="ascii")
+    arch = "win" if WINDOWS else platform.machine()
+    if arch not in ("win", "arm64", "x86_64"):
+        raise ValueError("Unsupported architecture")
+    lock = json.loads((SOURCE / "setup/packages.json").read_text(encoding="utf8"))
+    entries = [v.get("all") or v[arch] for k, v in lock.items()
+               if k not in ({"pypdfium2"} if WINDOWS else {"pywin32", "colorama"})]
+    print(f"{arch} · Python 패키지 {len(entries)}개 설치 및 SHA-256 확인", flush=True)
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(6) as pool:
+        wheels = list(pool.map(lambda info: fetch(info, Path(tmp)), entries))
+        installer = next(f for f in wheels if f.name.startswith("pip-"))
+        code = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('pip',run_name='__main__')"
+        subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code, installer, "--isolated",
+                        "--disable-pip-version-check", "install", "--no-index", "--no-deps",
+                        "--no-compile", "--quiet", "--target", target, *wheels], check=True, cwd=tmp)
+    subprocess.run([stage / EXE, "-I", "-X", "utf8", "-m", "pip", "--isolated", "check"], check=True)
+
+
+def codex_config(path, command):
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise FileExistsError(path)
+    old = path.read_bytes() if path.exists() else None
+    content = (old or b"").decode("utf-8-sig")
+    servers = tomllib.loads(content).get("mcp_servers", {})
+    if NAME in servers:
+        raise FileExistsError(f"{path} · mcp_servers.{NAME}")
+    quote = lambda obj: json.dumps(obj, ensure_ascii=False)
+    block = (f"\n[mcp_servers.{NAME}]\ncommand = {quote(command[0])}\n"
+             f"args = {quote(command[1:])}\nstartup_timeout_sec = 45\ntool_timeout_sec = 600\n")
+    tomllib.loads(content + block)
+    return old, block.encode("utf8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--desktop", type=Path)
+    parser.add_argument("--test-root", type=Path)
+    parser.add_argument("--agent", choices=["codex", "claude"], default="codex")
+    opt = parser.parse_args()
+    test = opt.test_root
+    home = test.resolve() if test else Path.home()
+    desktop = home / "Desktop" if test or not opt.desktop else opt.desktop
+    if not desktop.is_absolute():
+        raise ValueError("Desktop path must be absolute")
+    folder = desktop / "PPT 편집"
+    app = home / ".ttokttak-ppt"
+    codex = opt.agent == "codex"
+    skill = home / (".agents" if codex else ".claude") / "skills" / NAME
+    config = (home / ".codex" if test else Path(os.getenv("CODEX_HOME") or home / ".codex").expanduser()) / "config.toml"
+    command = [str(app / EXE), "-I", "-X", "utf8", str(app / "mcp/ppt_studio_mcp.py")]
+    check_paths = [app, folder, skill]
+    if codex:
+        check_paths.append(config.parent / "skills" / NAME)
+    collisions = [str(p) for p in check_paths if os.path.lexists(p)]
+    if collisions:
+        raise FileExistsError("기존 항목을 보존하고 중지했습니다.\n" + "\n".join(collisions))
+    if codex:
+        old, block = codex_config(config, command)
+    elif not test and not shutil.which("claude"):
+        raise RuntimeError("Claude Code CLI를 찾을 수 없습니다. 설치 경로를 확인하세요.")
+    elif not test:
+        claude_file = home / ".claude.json"
+        if claude_file.exists() and NAME in json.loads(claude_file.read_text(encoding="utf8")).get("mcpServers", {}):
+            raise FileExistsError("Claude MCP: " + NAME)
+
+    home.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=home, prefix=".ppt-", ignore_cleanup_errors=True) as tmp:
+        stage = Path(tmp) / "app"
+        stage.mkdir()
+        for part in ("engine", "mcp", "tools", "tests"):
+            shutil.copytree(SOURCE / part, stage / part, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        runtime(stage)
+        (stage / "settings.json").write_text(json.dumps({"desktop_folder": str(folder)}, ensure_ascii=False), encoding="utf8")
+        print("문서 생성·수정, Open XML SDK, MCP, PowerPoint 점검 중", flush=True)
+        subprocess.run([stage / EXE, "-I", "-X", "utf8", stage / "engine/cli.py", "check"], check=True, cwd=stage)
+        if codex and (config.read_bytes() if config.exists() else None) != old:
+            raise RuntimeError("설정이 변경되어 중지했습니다.")
+        shutil.copytree(stage, app, symlinks=True)
+    folder.mkdir(parents=True)
+    for part in ("INPUT", "OUTPUT"):
+        (folder / part).mkdir()
+    skill.mkdir(parents=True)
+    for part in ("references", "agents"):
+        shutil.copytree(SOURCE / part, skill / part)
+    shutil.copyfile(SOURCE / "SKILL.md", skill / "SKILL.md")
+    if codex:
+        config.parent.mkdir(parents=True, exist_ok=True)
+        with config.open("a+b" if old is not None else "xb") as stream:
+            if old is not None:
+                stream.seek(0)
+                if stream.read() != old:
+                    raise RuntimeError("설정이 변경되어 MCP 추가를 중지했습니다.")
+            stream.write(block)
+    elif not test:
+        subprocess.run(["claude", "mcp", "add", "--transport", "stdio", "--scope", "user", NAME, "--", *command], check=True)
+    print(f"설치 완료 · {opt.agent}\n{skill}\n{app}\n{folder / 'INPUT'}\n{folder / 'OUTPUT'}")
+    print("앱을 다시 열고 새 대화에서 똑딱PPT를 요청하세요.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (FileExistsError, PermissionError, tomllib.TOMLDecodeError) as exc:
+        raise SystemExit(str(exc))

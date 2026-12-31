@@ -1,0 +1,29 @@
+name: Install and test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'PPT 설치'
+          .\Install-Windows.cmd -TestRoot $target
+          if ($LASTEXITCODE) { exit 1 }
+          & "$target\.ttokttak-ppt\python\python.exe" -X utf8 tests/installed.py $target
+      - if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          target="$RUNNER_TEMP/PPT 설치"
+          bash Install-Mac.sh --test-root "$target"
+          "$target/.ttokttak-ppt/python/bin/python3" -I -X utf8 tests/installed.py "$target"

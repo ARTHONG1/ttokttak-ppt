@@ -1,0 +1,6 @@
+interface:
+  display_name: "똑딱PPT"
+  short_description: "양식 없는 새 발표 디자인과 기존 서식 보존 편집, 슬라이드 검수"
+  default_prompt: "$ttokttak-ppt로 청중과 발표 내용에 맞춰 PPT를 만들고, 지정한 양식이 있으면 유지해 줘. PowerPoint에서 검수한 완성본을 저장해 줘."
+policy:
+  allow_implicit_invocation: true

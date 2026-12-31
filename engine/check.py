@@ -1,0 +1,61 @@
+"""Run an end-to-end check without touching any user document or active audit."""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from .audit_and_studio import audit_and_sync_studio
+from .delivery import export_audited, file_digest
+from .ooxml_engine import apply_ooxml_ops, inspect_deck, create_working_copy
+from .original import prepare_original
+from .paths import folders
+
+
+def mcp_check(app):
+    requests = [
+        {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18",
+         "capabilities": {}, "clientInfo": {"name": "check", "version": "1"}}},
+        {"method": "notifications/initialized"},
+        {"id": 2, "method": "tools/list", "params": {}}
+    ]
+    data = "".join(json.dumps(dict(r, jsonrpc="2.0")) + "\n" for r in requests)
+    proc = subprocess.run([sys.executable, "-I", "-X", "utf8", app / "mcp/ppt_studio_mcp.py"],
+                          input=data, text=True, encoding="utf8", capture_output=True, timeout=60)
+    messages = [json.loads(s) for s in proc.stdout.splitlines()]
+    tools = [t["name"] for m in messages if m.get("id") == 2 for t in m.get("result", {}).get("tools", [])]
+    if proc.returncode or not {"deck_folders", "deck_create_original", "deck_export_audited"}.issubset(tools):
+        raise RuntimeError("MCP handshake failed: " + proc.stderr[-1200:])
+    return len(tools)
+
+
+def check(app):
+    result = {"mcp_tools": mcp_check(app), "folders": list(map(str, folders(app)))}
+    (app / "work").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=app / "work") as tmp:
+        root = Path(tmp).resolve()
+        design = {"title": "검사", "font": "맑은 고딕" if sys.platform == "win32" else "Apple SD Gothic Neo",
+                  "slides": [{"items": [
+                      dict(type="text", box=[45, 25, 850, 66], text="이번 주 참여 현황", size=32),
+                      dict(type="chart", kind="column", box=[40, 120, 500, 320], categories=["월", "화"],
+                           series=[dict(name="참여", values=[5, 9], color="336699")]),
+                      dict(type="table", box=[590, 150, 300, 180], rows=[["요일", "참여"], ["월", "5"], ["화", "9"]])
+                  ]}]}
+        src = Path(prepare_original(design, root / "new")["working_path"])
+        before = file_digest(src)
+        pair = create_working_copy(src, root / "workspace/working", "양식")
+        work, base = Path(pair["working_path"]), Path(pair["baseline_path"])
+        apply_ooxml_ops(work, [dict(op="replace_text", find="이번 주", replace="지난주", expected_count=1)])
+        if file_digest(src) != before or file_digest(base) != before or "지난주" not in inspect_deck(work)["slides"][0]["shapes"][0]["text"]:
+            raise RuntimeError("원본 보존 또는 한글 수정 실패")
+        try:
+            audit = audit_and_sync_studio(work, root, base)
+        except Exception as exc:
+            result["render_error"] = str(exc)[:500]
+            audit = audit_and_sync_studio(work, root, base, structure_only=True)
+        if not audit["validation"]["valid"]:
+            raise RuntimeError(str(audit["validation"]["errors"][:4]))
+        result.update(powerpoint=audit["render_mode"], sdk="OK", text=audit["audit"]["native_text"])
+        export_audited(work, root, draft=audit["render_mode"] == "structure-only")
+        result["create_edit_export"] = "OK"
+    return result
