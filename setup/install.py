@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -83,15 +84,30 @@ def codex_config(path, command):
 
 
 def desktop_dir(home):
-    if sys.platform == "linux":
-        resolver = shutil.which("xdg-user-dir")
-        if resolver:
-            result = subprocess.run([resolver, "DESKTOP"], capture_output=True, encoding="utf8", timeout=10)
-            candidate = Path(result.stdout.rstrip("\n"))
-            if result.returncode == 0 and candidate.is_absolute() and candidate.resolve() != home.resolve():
+    if sys.platform != "linux":
+        return home / "Desktop"
+    # Read the freedesktop value as data, including paths with spaces.
+    config = Path(os.getenv("XDG_CONFIG_HOME") or home / ".config")
+    if not config.is_absolute():
+        config = home / ".config"
+    dirs = config / "user-dirs.dirs"
+    if dirs.is_file():
+        for line in dirs.read_text(encoding="utf-8").splitlines():
+            match = re.fullmatch(r'\s*XDG_DESKTOP_DIR\s*=\s*"((?:[^"\\]|\\.)*)"\s*(?:#.*)?', line)
+            if not match:
+                continue
+            raw = match.group(1)
+            path = re.sub(r'\\(["\\$\x60])', r'\1', raw)
+            if raw.startswith("$HOME/"):
+                candidate = home / path[6:].lstrip("/")
+            elif path.startswith("/"):
+                candidate = Path(path)
+            else:
+                continue
+            if candidate.resolve() != home.resolve():
                 return candidate
-        if (home / "바탕화면").is_dir() and not (home / "Desktop").exists():
-            return home / "바탕화면"
+    if (home / "바탕화면").is_dir() and not (home / "Desktop").exists():
+        return home / "바탕화면"
     return home / "Desktop"
 
 

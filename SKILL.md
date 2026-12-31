@@ -1,6 +1,6 @@
 ---
 name: ttokttak-ppt
-description: Windows와 macOS에서 똑딱PPT 설치·점검, 발표 자료 신규 디자인, PowerPoint PPTX·POTX 양식 보존 편집, 표·차트·발표자 노트 수정, 화면 검수와 결과물 전달을 처리한다. 실시간 PowerPoint 선택·편집은 Windows에서 사용한다.
+description: Windows, macOS, Linux에서 똑딱PPT 설치·점검, 발표 자료 신규 디자인, PowerPoint PPTX·POTX 양식 보존 편집, 표·차트·발표자 노트 수정, 화면 검수와 결과물 전달을 처리한다. 실시간 PowerPoint 선택·편집은 Windows에서 사용한다.
 ---
 
 # 똑딱PPT
@@ -9,20 +9,21 @@ description: Windows와 macOS에서 똑딱PPT 설치·점검, 발표 자료 신�
 
 ## 첫 설치
 
-1. 로컬 명령 실행이 가능한 Windows x64 또는 macOS 14 이상인지, 현재 에이전트가 Codex인지 Claude Code인지 확인한다. 브라우저 전용 채팅에서 설치했다고 말하지 않는다. 저장소 전체가 필요하면 [공개 ZIP](https://github.com/ARTHONG1/ttokttak-ppt/archive/refs/heads/main.zip)을 새로운 임시 경로에 받아 압축을 풀고 이 파일과 설치 스크립트를 읽는다. 사용자 홈이나 바탕화면에 소스 폴더를 덮어쓰지 않는다.
-2. 홈의 `.ttokttak-ppt`, 실제 바탕화면의 `PPT 편집`, 사용자 스킬 경로인 `~/.agents/skills/ttokttak-ppt`(Codex) 또는 `~/.claude/skills/ttokttak-ppt`(Claude Code), 같은 이름의 MCP 등록을 먼저 확인한다. Windows 바탕화면은 `[Environment]::GetFolderPath('DesktopDirectory')`로 찾는다. 기존 대상이 하나라도 있으면 무엇이 있는지 알려주고 멈춘다. 임의로 삭제·병합·덮어쓰기하지 않는다. 이미 설치된 환경에서 작업이나 점검을 요청했다면 재설치 없이 다음 절을 따른다.
-3. 저장소 루트에서 현재 앱에 해당하는 명령 하나만 실행한다. 다른 에이전트 설정은 바꾸지 않는다. Python과 패키지, 검증기를 개인 폴더에 구성한다. Codex는 기존 설정을 유지하고 새 MCP 항목을 추가한다. Claude Code는 사용자 범위의 공식 CLI를 이용한다. 설치 중 PowerPoint 자동화 등 OS의 동의가 필요하면 사용자에게 필요한 조작을 설명한다. 권한이나 보안 설정을 우회하지 않는다.
+1. 로컬 명령 실행이 가능한 Windows x64, macOS 14 이상 또는 Linux(Ubuntu 24.04 x86-64·ARM64, glibc 2.35 이상)인지, 현재 에이전트가 Codex인지 Claude Code인지 확인한다. 브라우저 전용 채팅에서 설치했다고 말하지 않는다. 저장소 전체가 필요하면 [공개 ZIP](https://github.com/ARTHONG1/ttokttak-ppt/archive/refs/heads/main.zip)을 새로운 임시 경로에 받아 압축을 풀고 이 파일과 설치 스크립트를 읽는다. 사용자 홈이나 바탕화면에 소스 폴더를 덮어쓰지 않는다.
+2. 홈의 `.ttokttak-ppt`, 실제 바탕화면의 `PPT 편집`, 사용자 스킬 경로인 `~/.agents/skills/ttokttak-ppt`(Codex) 또는 `~/.claude/skills/ttokttak-ppt`(Claude Code), 같은 이름의 MCP 등록을 먼저 확인한다. Windows 바탕화면은 `[Environment]::GetFolderPath('DesktopDirectory')`로 찾는다. Linux는 XDG 설정 파일 `${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs`의 XDG_DESKTOP_DIR을 텍스트로 확인한다. 설정이 없거나 홈을 가리키면 기본 경로는 `~/Desktop`이다. 한글 `~/바탕화면`만 있으면 그 경로를 쓴다. 사용자가 별도 경로를 지정했다면 Linux 설치 명령에 `--desktop "<절대 경로>"`를 붙인다. 기존 대상이 하나라도 있으면 무엇이 있는지 알려주고 멈춘다. 임의로 삭제·병합·덮어쓰기하지 않는다. 이미 설치된 환경에서 작업이나 점검을 요청했다면 재설치 없이 다음 절을 따른다.
+3. Linux는 `uname -m`, `getconf GNU_LIBC_VERSION`, `/etc/os-release`로 환경을 확인한다. Ubuntu 24.04에서 빠진 도구가 있으면 권한 범위 내에서 `sudo apt-get update` 후 `sudo apt-get install --no-install-recommends curl ca-certificates xdg-user-dirs fontconfig fonts-noto-cjk libreoffice-impress libreoffice-calc libicu74 libssl3t64 libgssapi-krb5-2`로 준비한다. LibreOffice와 한글 글꼴은 `libreoffice --version`, `fc-list :lang=ko`로 확인한다. 시스템 패키지 권한이 없으면 가능한 범위에서 진행하고 제한을 알린다. 스킬 설치 스크립트에는 sudo를 붙이지 않는다.
+4. 저장소 루트에서 현재 앱에 해당하는 명령 하나만 실행한다. 다른 에이전트 설정은 바꾸지 않는다. Python과 패키지, 검증기를 개인 폴더에 구성한다. Codex는 기존 설정을 유지하고 새 MCP 항목을 추가한다. Claude Code는 사용자 범위의 공식 CLI를 이용한다. 설치 중 PowerPoint 자동화 등 OS의 동의가 필요하면 사용자에게 필요한 조작을 설명한다. 권한이나 보안 설정을 우회하지 않는다.
 
-| 대상 | Windows PowerShell | macOS 터미널 |
-| --- | --- | --- |
-| Codex | `.\Install-Windows.cmd` | `bash Install-Mac.sh` |
-| Claude Code | `.\Install-Windows.cmd -Agent claude` | `bash Install-Mac.sh --agent claude` |
+| 대상 | Windows PowerShell | macOS 터미널 | Linux 터미널 |
+| --- | --- | --- | --- |
+| Codex | `.\Install-Windows.cmd` | `bash Install-Mac.sh` | `bash Install-Linux.sh` |
+| Claude Code | `.\Install-Windows.cmd -Agent claude` | `bash Install-Mac.sh --agent claude` | `bash Install-Linux.sh --agent claude` |
 
-4. 설치 출력의 `sdk`, `mcp_tools`, `powerpoint`, `create_edit_export`와 실제 폴더 및 스킬 등록을 확인한다. 설치 후 아래의 `folders`를 실행한다. `structure-only`라면 PowerPoint 화면 검수까지 성공했다고 말하지 않는다. 출력된 구체적 원인을 설명한다. 사용자에게 INPUT과 OUTPUT 절대 경로, 다음 대화 예시, 앱을 다시 열어야 스킬과 MCP가 보일 수 있음을 쉽게 안내한다. 같은 대화의 문서 작업은 CLI로 이어간다.
+5. 설치 출력의 `sdk`, `mcp_tools`, `render_mode`, `create_edit_export`와 실제 폴더 및 스킬 등록을 확인한다. 설치 후 아래의 `folders`를 실행한다. Linux에서는 `LibreOffice Impress PDF`가 실제 화면 변환 성공을 뜻한다. `structure-only`라면 구조 검사만 성공했다고 알린다. 출력된 구체적 원인을 설명한다. 사용자에게 INPUT과 OUTPUT 절대 경로, 다음 대화 예시, 앱을 다시 열어야 스킬과 MCP가 보일 수 있음을 쉽게 안내한다. 같은 대화의 문서 작업은 CLI로 이어간다.
 
 ## 설치 후 실행
 
-홈의 `.ttokttak-ppt` 폴더로 이동한다. Windows는 `.\tools\ppt-studio.cmd`, Mac은 `bash tools/ppt-studio.sh` 뒤에 아래 명령을 붙인다. 각 경로는 따옴표로 감싼다. 같은 기능의 로컬 MCP `ttokttak-ppt`도 사용할 수 있다. `folders` 또는 `deck_folders`로 경로를 조회한다. 설치 상태가 의심되면 `check`로 임시 문서를 점검한다. 기존 자료를 검사에 쓰지 않는다.
+홈의 `.ttokttak-ppt` 폴더로 이동한다. Windows는 `.\tools\ppt-studio.cmd`, Mac과 Linux는 `bash tools/ppt-studio.sh` 뒤에 아래 명령을 붙인다. 각 경로는 따옴표로 감싼다. 같은 기능의 로컬 MCP `ttokttak-ppt`도 사용할 수 있다. `folders` 또는 `deck_folders`로 경로를 조회한다. 설치 상태가 의심되면 `check`로 임시 문서를 점검한다. 기존 자료를 검사에 쓰지 않는다.
 
 ### 지정한 양식을 편집할 때
 
@@ -33,12 +34,12 @@ description: Windows와 macOS에서 똑딱PPT 설치·점검, 발표 자료 신�
 
 ### 새로 만들 때
 
-양식을 지정하지 않았다면 INPUT에 있는 다른 자료의 서식을 가져오지 않는다. [디자인 명세](references/original.md)를 읽고 청중이 기억할 메시지, 발표 시간, 근거, 시각 자료를 먼저 정한다. 반복되는 카드 대신 주제에 맞는 사진·비교·과정도·직접 그린 벡터를 배치한다. 제목과 본문, 표, 차트는 편집 가능하게 유지한다. 설치된 한글 글꼴을 사용한다. Mac에서는 Apple SD Gothic Neo를 우선 확인한다. 새 작업 폴더에 디자인 JSON을 만들고 `prepare --design "<디자인.json>" --name "<발표명>"`을 실행한다. 내용과 그림의 완성도가 낮은 장은 다시 설계한다.
+양식을 지정하지 않았다면 INPUT에 있는 다른 자료의 서식을 가져오지 않는다. [디자인 명세](references/original.md)를 읽고 청중이 기억할 메시지, 발표 시간, 근거, 시각 자료를 먼저 정한다. 반복되는 카드 대신 주제에 맞는 사진·비교·과정도·직접 그린 벡터를 배치한다. 제목과 본문, 표, 차트는 편집 가능하게 유지한다. 설치된 한글 글꼴을 사용한다. Mac에서는 Apple SD Gothic Neo, Linux에서는 Noto Sans CJK KR을 우선 확인한다. 새 작업 폴더에 디자인 JSON을 만들고 `prepare --design "<디자인.json>" --name "<발표명>"`을 실행한다. 내용과 그림의 완성도가 낮은 장은 다시 설계한다.
 
 ## 검수와 전달
 
-1. `audit "<작업본>"`으로 검사한다. 새 Open XML 오류, 의도하지 않은 변경, 줄 넘침, 예시 문구, 숫자와 노트를 확인한다. 오류 원인은 `validate "<작업본>" --baseline "<기준본>"`으로 좁힌다. Windows는 실제 텍스트 측정과 표 높이도 확인한다. Mac은 PowerPoint에서 임시 사본을 PDF로 내보낸 후 PNG로 변환한다. 텍스트 영역 추정에는 한계가 있다.
+1. `audit "<작업본>"`으로 검사한다. 새 Open XML 오류, 의도하지 않은 변경, 줄 넘침, 예시 문구, 숫자와 노트를 확인한다. 오류 원인은 `validate "<작업본>" --baseline "<기준본>"`으로 좁힌다. Windows는 실제 텍스트 측정과 표 높이도 확인한다. Mac은 PowerPoint에서 임시 사본을 PDF로 내보낸 후 PNG로 변환한다. Linux는 LibreOffice Impress로 임시 사본을 PDF로 내보내고 PNG로 변환한다. Mac과 Linux에서는 텍스트 영역을 추정하므로 한글 누락과 표 넘침을 눈으로 확인한다. Linux에서는 PowerPoint와 글꼴 및 줄바꿈이 다를 수 있음을 전달한다.
 2. overviews와 after_dir의 각 원본 크기 PNG를 직접 본다. 자간·행갈이·여백·대비·사진 자르기와 잘림을 확인하고 수정 후 다시 검사한다. `work/studio-manifest.json`은 가장 최근 검사만 담으므로 작업별로 검수 직후 내보낸다.
 3. `export "<작업본>" --name "<결과명>"`으로 OUTPUT에 저장한다. 새 제작·차트·표·노트·구성 변경은 변경 내역을 확인하고 `--content-edits`를 추가한다. 새 경고가 의도된 것임을 눈으로 확인한 경우만 `--reviewed-warnings`를 쓴다. 사용자가 같은 이름이 있으면 알려 달라고 했다면 저장 전 확인한다. 기본 동작은 기존 파일을 보존하고 새 버전 번호를 붙인다.
-4. PowerPoint가 없거나 화면 검사가 막혔다면 원인을 알린다. `audit "<작업본>" --structure-only` 후 `export "<작업본>" --draft`로 구조 검사를 통과한 초안만 제공할 수 있다. 새 제작에는 이때도 `--content-edits`가 필요하다. 화면 미검수 상태와 남은 확인 사항을 알린다. 검증 실패를 숨기거나 다른 경로로 우회하지 않는다.
+4. 화면 검사가 막혔다면 원인을 알린다. `audit "<작업본>" --structure-only` 후 `export "<작업본>" --draft`로 구조 검사를 통과한 초안만 제공할 수 있다. 새 제작에는 이때도 `--content-edits`가 필요하다. 화면 미검수 상태와 남은 확인 사항을 알린다. 검증 실패를 숨기거나 다른 경로로 우회하지 않는다.
 5. 반환된 결과 경로의 파일이 존재하는지 확인하고 링크, 바뀐 내용과 실제 검사 범위를 간결하게 전달한다.

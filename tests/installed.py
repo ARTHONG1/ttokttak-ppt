@@ -89,5 +89,5 @@ if __name__ == "__main__":
         from engine.platform_ppt import get_live_status
         assert not get_live_status()["live_com"]
     print("PASS: installation, collision, original protection, draft and versioned OUTPUT", flush=True)
-    suite = unittest.defaultTestLoader.discover(str(app / "tests"))
+    suite = unittest.defaultTestLoader.discover(str(Path(__file__).resolve().parent))
     raise SystemExit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())

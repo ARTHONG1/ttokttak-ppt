@@ -59,7 +59,7 @@ def main() -> int:
     p_ops.add_argument("--ops", required=True, help="JSON string, JSON file path, or '-' for stdin")
     p_ops.add_argument("--out", help="Optional output .pptx path (defaults to editing target)")
 
-    p_aud = sub.add_parser("audit", help="Render with PowerPoint and run layout audit")
+    p_aud = sub.add_parser("audit", help="Render with PowerPoint or LibreOffice and run layout audit")
     p_aud.add_argument("pptx", help="Working .pptx path")
     p_aud.add_argument("--baseline", help="Optional baseline .pptx for Before/After diff")
     p_aud.add_argument("--width", type=int, default=1600, help="PNG render width px")

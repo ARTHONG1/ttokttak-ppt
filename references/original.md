@@ -12,6 +12,8 @@ The current model is the writer and designer. The local engine implements the re
 
 ## Local creation
 
+On Linux and macOS, replace the Windows launcher in examples with `bash tools/ppt-studio.sh`.
+
 Write a job-specific design JSON in `work/<job>/` or generate it programmatically. For complex diagrams use a small local script to compute coordinates and named groups. The renderer has no predefined page layouts. Use the existing engine for later fine-grained editing or specialist features. Keep text and numerical data editable.
 
 ```powershell
