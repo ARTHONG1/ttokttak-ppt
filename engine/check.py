@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from threading import Timer
 from pathlib import Path
 
 from .audit_and_studio import audit_and_sync_studio
@@ -19,14 +20,42 @@ def mcp_check(app):
         {"method": "notifications/initialized"},
         {"id": 2, "method": "tools/list", "params": {}}
     ]
-    data = "".join(json.dumps(dict(r, jsonrpc="2.0")) + "\n" for r in requests)
-    proc = subprocess.run([sys.executable, "-I", "-X", "utf8", app / "mcp/ppt_studio_mcp.py"],
-                          input=data, text=True, encoding="utf8", capture_output=True, timeout=60)
-    messages = [json.loads(s) for s in proc.stdout.splitlines()]
-    tools = [t["name"] for m in messages if m.get("id") == 2 for t in m.get("result", {}).get("tools", [])]
-    if proc.returncode or not {"deck_folders", "deck_create_original", "deck_export_audited"}.issubset(tools):
-        raise RuntimeError("MCP handshake failed: " + proc.stderr[-1200:])
-    return len(tools)
+    # Wait for each response before sending the next request or closing stdin.
+    cmd = [sys.executable, "-I", "-X", "utf8", app / "mcp/ppt_studio_mcp.py"]
+    with tempfile.TemporaryFile() as log, subprocess.Popen(
+            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
+            text=True, encoding="utf8") as proc:
+        timer = Timer(60, proc.kill)
+        timer.start()
+        try:
+            for request in requests:
+                proc.stdin.write(json.dumps(dict(request, jsonrpc="2.0")) + "\n")
+                proc.stdin.flush()
+                if "id" not in request:
+                    continue
+                while True:
+                    line = proc.stdout.readline()
+                    if not line:
+                        log.seek(0)
+                        raise RuntimeError("MCP stopped before " + request["method"] + ": "
+                                           + log.read().decode("utf-8", "replace")[-1000:])
+                    message = json.loads(line)
+                    if message.get("id") == request["id"]:
+                        if "error" in message:
+                            raise RuntimeError(str(message["error"]))
+                        break
+            tools = {item["name"] for item in message["result"]["tools"]}
+            if not {"deck_folders", "deck_create_original", "deck_export_audited"}.issubset(tools):
+                raise RuntimeError("Incomplete MCP tool list")
+            return len(tools)
+        finally:
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            timer.cancel()
 
 
 def check(app):

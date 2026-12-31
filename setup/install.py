@@ -55,6 +55,9 @@ def runtime(stage):
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(6) as pool:
         wheels = list(pool.map(lambda info: fetch(info, Path(tmp)), entries))
         installer = next(f for f in wheels if f.name.startswith("pip-"))
+        if not WINDOWS:
+            # The standalone Mac distribution already ships pip.
+            wheels.remove(installer)
         code = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('pip',run_name='__main__')"
         subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code, installer, "--isolated",
                         "--disable-pip-version-check", "install", "--no-index", "--no-deps",
