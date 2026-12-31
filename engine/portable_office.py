@@ -61,6 +61,16 @@ def install(app):
             if target.is_absolute():
                 link.unlink()
                 link.symlink_to(os.path.relpath(office / target.relative_to("/"), link.parent))
+        # dpkg normally populates /etc via ucf. Link the vendor defaults locally.
+        defaults = office / "usr/lib/libreoffice/share/.registry"
+        registry = office / "etc/libreoffice/registry"
+        registry.mkdir(parents=True, exist_ok=True)
+        for source in defaults.glob("*.xcd"):
+            target = registry / source.name
+            if not target.exists():
+                target.symlink_to(os.path.relpath(source, registry))
+        if not (office / "usr/lib/libreoffice/share/registry/main.xcd").is_file():
+            raise RuntimeError("LibreOffice 기본 설정을 찾지 못했습니다.")
         for name in ("fundamentalrc", "sofficerc"):
             rc = office / PROGRAM / name
             if rc.is_file() and not rc.is_symlink():

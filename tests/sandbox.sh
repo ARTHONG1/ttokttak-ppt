@@ -15,6 +15,13 @@ test ! -e "$HOME/.claude"
 test ! -e "$HOME/.agents"
 test ! -e "$app/mcp"
 test -e "$app/SKILL.md"
+export TMPDIR="$app/tmp"
+office="$app/libreoffice"
+program="$office/usr/lib/libreoffice/program"
+if test -e "$program/soffice"; then
+  LD_LIBRARY_PATH="$program:$office/usr/lib/x86_64-linux-gnu/" ldd "$program/libmergedlo.so" | grep 'not found' || true
+  find "$office/usr/lib/libreoffice/share/registry" -xtype l -print
+fi
 bash "$app/tools/ppt-studio.sh" check
 "$app/python/bin/python3" -I -X utf8 tests/installed.py /workspace --cli
 if bash Install-Pickle.sh; then

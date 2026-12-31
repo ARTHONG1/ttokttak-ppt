@@ -5,6 +5,8 @@ Windows, Mac, Linux에서 Codex 또는 Claude Code에 자연어로 요청해 편
 
 [설치 지침](SKILL.md) · [검사 결과](https://github.com/ARTHONG1/ttokttak-ppt/actions) · [설치 구성과 개인정보](SOURCES.md) · [ZIP 다운로드](https://github.com/ARTHONG1/ttokttak-ppt/archive/refs/heads/main.zip)
 
+[피클과 Debian 작업 공간에서 시작하기](#피클에서-시작하기)
+
 ## 아래 문장을 복사해 요청하세요
 
 컴퓨터에서 파일을 읽고 명령을 실행할 수 있는 Codex 또는 Claude Code에 붙여 넣으세요. 세 운영체제 모두 같은 문장을 씁니다.
@@ -44,6 +46,33 @@ OUTPUT에서 완성된 PPT를 받을 수 있게 연결해 줘.
 - 첫 설치에는 인터넷이 필요합니다. Mac과 Linux는 전용 .NET SDK까지 내려받아 설치 용량이 큽니다. Windows와 Mac의 화면 검수에는 데스크톱 PowerPoint가 필요합니다. Mac에서 자동화 권한을 요청할 수 있습니다.
 - 화면 검수 프로그램이 없거나 검수에 실패하면 구조 검사 후 파일명에 **화면미검수**가 표시된 초안만 저장할 수 있습니다. 애니메이션 재생과 실제 발표 장비의 글꼴은 별도로 확인하세요.
 - 원본 문서는 INPUT에 남습니다. 작업 사본과 미리보기는 사용자 홈의 `.ttokttak-ppt`에 남으므로 민감한 자료를 다룰 때 참고하세요.
+
+## 피클에서 시작하기
+
+피클처럼 **Debian 13 x86-64**에서 일반 사용자로 터미널을 실행하는 환경이라면 아래 요청문을 쓰세요. Codex, Claude Code, MCP, sudo 없이 동작합니다. 실제 서비스의 인터넷 연결, 실행 권한, 저장 공간과 세션 유지 정책은 별도로 적용됩니다.
+
+```text
+https://github.com/ARTHONG1/ttokttak-ppt
+SKILL.md의 피클 설치 절차를 읽고 /workspace에서 똑딱PPT를 준비해 줘.
+기존 설치가 있으면 지우거나 덮어쓰지 말고 check로 연결을 점검해 줘.
+처음이면 bash Install-Pickle.sh를 실행해 줘. sudo나 MCP 등록은 쓰지 마.
+시험 문서로 한글·표·차트 편집과 화면 검수까지 되는지 확인하고
+INPUT·OUTPUT 위치와 실제 검사 결과를 알려 줘.
+내가 첨부한 자료를 편집할 때는 원본을 보존하고 완성된 PPTX를 다운로드할 수 있게 돌려줘.
+```
+
+직접 실행할 경우 새 폴더에 푼 저장소에서 아래 명령을 사용하세요.
+
+```bash
+bash Install-Pickle.sh
+bash /workspace/.ttokttak-ppt/tools/ppt-studio.sh check
+```
+
+- 작업 위치는 `/workspace/PPT 편집/INPUT`, `/workspace/PPT 편집/OUTPUT`입니다. 실행 도구와 임시 파일은 같은 작업 공간에 둡니다. 다른 위치를 쓰려면 `bash Install-Pickle.sh "/절대/작업경로"`처럼 기존의 쓰기 가능한 폴더를 지정하세요.
+- 화면 검수에는 기존 LibreOffice 또는 전용 사본을 사용합니다. 전용 사본은 Debian의 공식 저장소에 연결할 수 있고 `apt-get`, `dpkg-deb`, 배포판 서명 키가 있어야 합니다. 시스템 패키지나 사용자 에이전트 설정을 변경하지 않습니다.
+- 점검 결과에서 `cli_only: true`, `mcp_tools: 0`은 정상입니다. `render_mode`가 `LibreOffice Impress PDF`이면 화면 변환까지 성공한 것입니다. `structure-only`이면 검수용 화면을 만들지 못했으므로 화면미검수 초안만 전달할 수 있습니다.
+- 설치에는 외부 다운로드와 실행 가능한 작업 공간이 필요합니다. 세션이 끝나기 전에 결과 파일을 내려받으세요. 새 세션에서는 `check`로 기존 환경이 남아 있는지 먼저 확인하세요.
+- Debian 13 컨테이너에서 동작을 시험합니다. 피클 서비스 자체의 연동이나 파일 첨부 기능은 시험 범위에 포함되지 않습니다.
 
 ## Linux에서 시작하기
 
